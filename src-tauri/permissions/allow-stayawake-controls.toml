@@ -1,0 +1,12 @@
+[[permission]]
+identifier = "allow-stayawake-controls"
+description = "Comandos keep-awake y preferencias"
+
+[permission.commands]
+allow = [
+    "get_status",
+    "set_keep_awake",
+    "load_preferences",
+    "save_preferences",
+]
+deny = []

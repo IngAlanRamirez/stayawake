@@ -1,0 +1,193 @@
+<div
+  class="relative min-h-screen overflow-hidden bg-gradient-to-br from-primary/35 via-base-300 to-secondary/40"
+>
+  <div
+    class="pointer-events-none absolute -top-28 -right-20 h-80 w-80 rounded-full bg-primary/45 blur-3xl animate-shimmer motion-reduce:animate-none"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-secondary/40 blur-3xl animate-shimmer motion-reduce:animate-none [animation-delay:2.5s]"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/20 blur-3xl animate-float-slow motion-reduce:animate-none"
+    aria-hidden="true"
+  ></div>
+
+  <main class="relative z-10 mx-auto max-w-md space-y-4 px-5 py-8">
+    <header class="animate-fade-in-up space-y-1 text-center">
+      <h1
+        class="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-3xl font-bold tracking-tight text-transparent drop-shadow-sm"
+      >
+        StayAwake
+      </h1>
+      <p class="text-sm text-base-content/70">
+        Evita suspensión por inactividad en el escritorio Linux.
+      </p>
+    </header>
+
+    @if (prefsWarning) {
+      <div
+        role="status"
+        class="alert alert-warning border border-warning/30 bg-warning/15 shadow-lg backdrop-blur-md transition-all duration-300 animate-fade-in-up"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5 shrink-0 stroke-current"
+          fill="none"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+        <span class="text-sm">{{ prefsWarning }}</span>
+        <button type="button" class="btn btn-ghost btn-sm shrink-0" (click)="dismissPrefsWarning()">
+          Cerrar
+        </button>
+      </div>
+    }
+
+    @if (switchError) {
+      <div
+        role="alert"
+        class="alert alert-error border border-error/30 bg-error/15 shadow-lg backdrop-blur-md transition-all duration-300 animate-fade-in-up"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5 shrink-0 stroke-current"
+          fill="none"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span class="text-sm">{{ switchError }}</span>
+        <button type="button" class="btn btn-ghost btn-sm shrink-0" (click)="dismissSwitchError()">
+          Cerrar
+        </button>
+      </div>
+    }
+
+    @if (saveError) {
+      <div
+        role="alert"
+        class="alert alert-error border border-error/30 bg-error/15 shadow-lg backdrop-blur-md transition-all duration-300 animate-fade-in-up"
+      >
+        <span class="text-sm">{{ saveError }}</span>
+        <button type="button" class="btn btn-ghost btn-sm shrink-0" (click)="dismissSaveError()">
+          Cerrar
+        </button>
+      </div>
+    }
+
+    <section
+      class="glass-surface card rounded-3xl transition-all duration-300 hover:border-primary/25 hover:shadow-primary/5 animate-fade-in-up-delayed motion-reduce:animate-none"
+      aria-label="Activar StayAwake"
+    >
+      @if (status) {
+        <div class="card-body gap-5 p-5 sm:p-6">
+          <label
+            class="glass-surface-soft flex cursor-pointer items-center justify-between gap-4 rounded-2xl p-4 transition-all duration-300 hover:border-primary/20 hover:bg-base-content/[0.08] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50"
+          >
+            <span class="min-w-0 flex-1 space-y-1 text-left">
+              <span class="block text-base font-semibold tracking-tight" id="keep-label"
+                >Mantener activo</span
+              >
+              <span class="block text-xs leading-snug text-base-content/60">
+                Inhibe inactividad y un pequeño movimiento del cursor cada 45&nbsp;s.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              class="toggle toggle-primary toggle-lg shrink-0 transition-transform duration-200 active:scale-95 motion-reduce:transition-none"
+              [checked]="status.active"
+              [disabled]="keepBusy"
+              (change)="onKeepAwakeToggle($event)"
+              [attr.aria-labelledby]="'keep-label'"
+              role="switch"
+              [attr.aria-checked]="status.active"
+            />
+          </label>
+
+          @if (status.active && status.message) {
+            <p
+              class="border-t border-base-content/10 pt-4 text-xs leading-relaxed text-base-content/65 transition-opacity duration-300"
+            >
+              {{ status.message }}
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="card-body p-6">
+          <div class="flex items-center gap-3 text-base-content/60">
+            <span class="loading loading-spinner loading-md text-primary"></span>
+            <span>Cargando…</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <details
+      class="collapse collapse-arrow glass-surface rounded-3xl transition-all duration-300 open:border-primary/25 open:shadow-lg motion-reduce:transition-none animate-fade-in-up-delayed motion-reduce:animate-none"
+    >
+      <summary
+        class="collapse-title cursor-pointer list-none text-sm font-semibold outline-none [&::-webkit-details-marker]:hidden"
+      >
+        Ayuda · Teams y PWA
+      </summary>
+      <div class="collapse-content text-sm leading-relaxed text-base-content/75">
+        <p class="mt-0">
+          <strong>Teams como PWA</strong> a veces marca “Ausente” aunque el equipo esté en uso:
+          depende de la pestaña y permisos del sitio, no solo del cursor.
+          <a
+            class="link link-primary transition-colors"
+            href="https://learn.microsoft.com/en-us/answers/questions/4428108/teams-pwa-on-linux-goes-to-away-no-matter-what"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Más en Microsoft Q&amp;A</a
+          >. Prueba permisos de <code class="rounded bg-base-content/10 px-1 py-0.5 text-xs">teams.microsoft.com</code>, pestaña visible, o
+          <code class="rounded bg-base-content/10 px-1 py-0.5 text-xs">xdotool</code> en sesión Xorg /
+          <code class="rounded bg-base-content/10 px-1 py-0.5 text-xs">ydotool</code> en Wayland.
+        </p>
+      </div>
+    </details>
+
+    <footer
+      class="space-y-3 pt-2 text-center text-xs text-base-content/55 animate-fade-in-up motion-reduce:animate-none [animation-delay:0.12s]"
+    >
+      <label class="flex cursor-pointer items-start justify-center gap-2.5 text-left">
+        <input
+          type="checkbox"
+          class="checkbox checkbox-primary checkbox-sm mt-0.5 shrink-0 transition-transform duration-200 active:scale-95 motion-reduce:transition-none"
+          [checked]="prefs.startMinimized"
+          (change)="onStartMinimizedChange($event)"
+        />
+        <span>Al iniciar, solo mostrar el icono en la bandeja (ventana oculta)</span>
+      </label>
+      <label class="flex cursor-pointer items-start justify-center gap-2.5 text-left">
+        <input
+          type="checkbox"
+          class="checkbox checkbox-primary checkbox-sm mt-0.5 shrink-0 transition-transform duration-200 active:scale-95 motion-reduce:transition-none"
+          [checked]="prefs.minimizeToTray"
+          (change)="onMinimizeToTrayChange($event)"
+        />
+        <span>Al cerrar la ventana, minimizar a la bandeja</span>
+      </label>
+      <p class="text-[0.7rem] leading-snug opacity-90">
+        Bandeja: <span class="font-medium">Encender</span>, <span class="font-medium">Apagar</span>,
+        <span class="font-medium">Salir</span>. Un clic en el icono suele abrir la ventana (según el escritorio).
+        Al cerrar la ventana puedes seguir usando la bandeja si lo tienes activado arriba.
+      </p>
+    </footer>
+  </main>
+</div>
